@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+
+# Save as /usr/local/bin/md2pdf
+# sudo chmod +x /usr/local/bin/md2pdf
+
+set -euo pipefail
+
+CSS_URL="$HOME/.config/md2pdf/style.css"
+PDF_ENGINE="weasyprint"
+
+usage() {
+  echo "Usage:"
+  echo "  md2pdf /path/to/file.md"
+  echo "  md2pdf ./relative/file.md"
+  echo "  md2pdf /path/to/folder"
+  echo "  md2pdf /path/to/folder --recursive"
+}
+
+convert_file() {
+  local input_file="$1"
+  local output_file="${input_file%.*}.pdf"
+
+  echo "Converting: $input_file"
+  pandoc "$input_file" \
+    -o "$output_file" \
+    --from=gfm \
+    --standalone \
+    --css="$CSS_URL" \
+    --pdf-engine="$PDF_ENGINE"
+}
+
+if [[ $# -lt 1 || $# -gt 2 ]]; then
+  usage
+  exit 1
+fi
+
+TARGET="$1"
+RECURSIVE=false
+
+if [[ $# -eq 2 ]]; then
+  if [[ "$2" == "--recursive" ]]; then
+    RECURSIVE=true
+  else
+    usage
+    exit 1
+  fi
+fi
+
+if ! command -v pandoc >/dev/null 2>&1; then
+  echo "Error: pandoc is not installed or not in PATH."
+  exit 1
+fi
+
+if ! command -v "$PDF_ENGINE" >/dev/null 2>&1; then
+  echo "Error: $PDF_ENGINE is not installed or not in PATH."
+  exit 1
+fi
+
+if [[ -f "$TARGET" ]]; then
+  if [[ "$TARGET" != *.md ]]; then
+    echo "Error: file must be a .md file."
+    exit 1
+  fi
+
+  convert_file "$TARGET"
+  exit 0
+fi
+
+if [[ -d "$TARGET" ]]; then
+  if [[ "$RECURSIVE" == true ]]; then
+    find "$TARGET" -type f -name "*.md" -print0 |
+      while IFS= read -r -d '' file; do
+        convert_file "$file"
+      done
+  else
+    find "$TARGET" -maxdepth 1 -type f -name "*.md" -print0 |
+      while IFS= read -r -d '' file; do
+        convert_file "$file"
+      done
+  fi
+
+  exit 0
+fi
+
+echo "Error: target does not exist: $TARGET"
+exit 1

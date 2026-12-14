@@ -4,7 +4,7 @@ STOW := stow
 TARGET := $(HOME)
 
 # Shared packages (installed on every platform)
-SHARED := herdr emacs yazi ghostty wezterm alacritty kitty nvim tmux zsh starship bin all
+SHARED := herdr emacs yazi ghostty wezterm alacritty kitty nvim tmux zsh starship bin md2pdf all
 
 # macOS-only packages
 MAC_ONLY := aerospace
