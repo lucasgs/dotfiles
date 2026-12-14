@@ -59,8 +59,8 @@ keymap("n", "<leader>tk", "<C-w>t<C-w>K", { desc = "Change split horiz to vert" 
 keymap("n", "<esc>", "<cmd>noh<cr>", { desc = "No highlight" })
 
 -- quick fix list
-keymap("n", "<leader>co", "<cmd>copen<CR>", { desc = "Open quick fix list" })
-keymap("n", "<leader>cc", "<cmd>cclose<CR>", { desc = "Close quick fix list" })
+keymap("n", "<leader>qo", "<cmd>copen<CR>", { desc = "Open quick fix list" })
+keymap("n", "<leader>qc", "<cmd>cclose<CR>", { desc = "Close quick fix list" })
 
 -- move page and center
 keymap("n", "<C-d>", "<C-d>zz", { desc = "Move down and center" })
@@ -113,3 +113,9 @@ keymap("t", "<C-h>", "<C-\\><C-n><C-w>h", term_opts)
 keymap("t", "<C-j>", "<C-\\><C-n><C-w>j", term_opts)
 keymap("t", "<C-k>", "<C-\\><C-n><C-w>k", term_opts)
 keymap("t", "<C-l>", "<C-\\><C-n><C-w>l", term_opts)
+
+-- Multicursor
+keymap("n", "<leader>md", function()
+	-- Clears cursors in the nvim.multicursor namespace
+	vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
+end, { desc = "Clear multicursors" })
